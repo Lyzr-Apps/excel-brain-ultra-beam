@@ -25,7 +25,8 @@ import {
 } from 'lucide-react'
 import { callAIAgent } from '@/utils/aiAgent'
 import type { NormalizedAgentResponse } from '@/utils/aiAgent'
-import * as XLSX from 'xlsx'
+import { parseFile, exportToCSV, exportToXLSX, getColumnLetter } from '@/utils/excelParser'
+import type { ExcelData as ImportedExcelData } from '@/utils/excelParser'
 
 // Agent ID from workflow.json
 const AGENT_ID = "697b2a51c03792e039e5cca4"
@@ -52,11 +53,8 @@ interface ModificationInstruction {
   criteria?: any
 }
 
-interface ExcelData {
-  sheets: { [key: string]: any[][] }
-  sheetNames: string[]
-  fileName: string
-}
+// Using ExcelData from excelParser.ts
+type ExcelData = ImportedExcelData
 
 interface ChatMessage {
   id: string
@@ -340,54 +338,36 @@ export default function Home() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Parse Excel file
-  const parseExcelFile = useCallback((file: File) => {
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      try {
-        const data = e.target?.result
-        const workbook = XLSX.read(data, { type: 'binary' })
+  const parseExcelFile = useCallback(async (file: File) => {
+    try {
+      const parsedData = await parseFile(file)
 
-        const sheets: { [key: string]: any[][] } = {}
-        workbook.SheetNames.forEach((sheetName) => {
-          const worksheet = workbook.Sheets[sheetName]
-          const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: null })
-          sheets[sheetName] = jsonData as any[][]
-        })
+      setExcelData(JSON.parse(JSON.stringify(parsedData)))
+      setOriginalExcelData(JSON.parse(JSON.stringify(parsedData)))
+      setActiveSheet(parsedData.sheetNames[0])
+      setCellChanges([])
+      setHasChanges(false)
 
-        const parsedData: ExcelData = {
-          sheets,
-          sheetNames: workbook.SheetNames,
-          fileName: file.name
-        }
-
-        setExcelData(JSON.parse(JSON.stringify(parsedData)))
-        setOriginalExcelData(JSON.parse(JSON.stringify(parsedData)))
-        setActiveSheet(workbook.SheetNames[0])
-        setCellChanges([])
-        setHasChanges(false)
-
-        // Add system message
-        const systemMessage: ChatMessage = {
-          id: `msg-${Date.now()}`,
-          role: 'assistant',
-          content: `File "${file.name}" loaded successfully! ${workbook.SheetNames.length} sheet(s) found: ${workbook.SheetNames.join(', ')}. You can now describe the changes you want to make.`,
-          timestamp: new Date(),
-          status: 'success'
-        }
-        setMessages([systemMessage])
-      } catch (error) {
-        console.error('Error parsing Excel file:', error)
-        const errorMessage: ChatMessage = {
-          id: `msg-${Date.now()}`,
-          role: 'assistant',
-          content: 'Failed to parse Excel file. Please ensure it is a valid .xlsx, .xls, or .csv file.',
-          timestamp: new Date(),
-          status: 'error'
-        }
-        setMessages([errorMessage])
+      // Add system message
+      const systemMessage: ChatMessage = {
+        id: `msg-${Date.now()}`,
+        role: 'assistant',
+        content: `File "${file.name}" loaded successfully! ${parsedData.sheetNames.length} sheet(s) found: ${parsedData.sheetNames.join(', ')}. You can now describe the changes you want to make.`,
+        timestamp: new Date(),
+        status: 'success'
       }
+      setMessages([systemMessage])
+    } catch (error) {
+      console.error('Error parsing Excel file:', error)
+      const errorMessage: ChatMessage = {
+        id: `msg-${Date.now()}`,
+        role: 'assistant',
+        content: error instanceof Error ? error.message : 'Failed to parse Excel file. Please ensure it is a valid .xlsx, .xls, or .csv file.',
+        timestamp: new Date(),
+        status: 'error'
+      }
+      setMessages([errorMessage])
     }
-    reader.readAsBinaryString(file)
   }, [])
 
   // Handle file upload
@@ -559,26 +539,52 @@ ${sheet.slice(0, 3).map((row, idx) => `Row ${idx + 1}: ${row.join(' | ')}`).join
   }
 
   // Download modified file
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (!excelData) return
 
-    const workbook = XLSX.utils.book_new()
-    excelData.sheetNames.forEach((sheetName) => {
-      const worksheet = XLSX.utils.aoa_to_sheet(excelData.sheets[sheetName])
-      XLSX.utils.book_append_sheet(workbook, worksheet, sheetName)
-    })
+    const originalExtension = excelData.fileName.split('.').pop()?.toLowerCase()
+    const baseFileName = excelData.fileName.replace(/\.(xlsx|xls|csv)$/i, '_modified')
 
-    const fileName = excelData.fileName.replace(/\.(xlsx|xls|csv)$/i, '_modified.xlsx')
-    XLSX.writeFile(workbook, fileName)
+    try {
+      if (originalExtension === 'csv' || excelData.sheetNames.length === 1) {
+        // Export as CSV for single sheet or original CSV files
+        const fileName = baseFileName + '.csv'
+        const firstSheet = excelData.sheets[excelData.sheetNames[0]]
+        exportToCSV(firstSheet, fileName)
 
-    const message: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      role: 'assistant',
-      content: `File downloaded as "${fileName}"`,
-      timestamp: new Date(),
-      status: 'success'
+        const message: ChatMessage = {
+          id: `msg-${Date.now()}`,
+          role: 'assistant',
+          content: `File downloaded as "${fileName}"`,
+          timestamp: new Date(),
+          status: 'success'
+        }
+        setMessages(prev => [...prev, message])
+      } else {
+        // Export as XLSX for multi-sheet files
+        const fileName = baseFileName + '.xlsx'
+        await exportToXLSX(excelData.sheets, fileName)
+
+        const message: ChatMessage = {
+          id: `msg-${Date.now()}`,
+          role: 'assistant',
+          content: `File downloaded as "${fileName}"`,
+          timestamp: new Date(),
+          status: 'success'
+        }
+        setMessages(prev => [...prev, message])
+      }
+    } catch (error) {
+      console.error('Error downloading file:', error)
+      const errorMessage: ChatMessage = {
+        id: `msg-${Date.now()}`,
+        role: 'assistant',
+        content: 'Failed to download file. Please try again.',
+        timestamp: new Date(),
+        status: 'error'
+      }
+      setMessages(prev => [...prev, errorMessage])
     }
-    setMessages(prev => [...prev, message])
   }
 
   // Handle new file
