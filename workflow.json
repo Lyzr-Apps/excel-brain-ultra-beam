@@ -1,0 +1,76 @@
+{
+  "workflow_name": "Excel AI Assistant",
+  "workflow_type": "single_agent",
+  "description": "Natural language Excel command interpreter that generates structured modification instructions",
+  "nodes": [
+    {
+      "id": "user_input",
+      "type": "Input",
+      "label": "User Command & File Context",
+      "nodeCategory": "input",
+      "position": {
+        "x": 100,
+        "y": 200
+      }
+    },
+    {
+      "id": "excel_assistant",
+      "type": "Agent",
+      "label": "Excel Assistant Agent",
+      "nodeCategory": "agent",
+      "agent_id": "697b2a51c03792e039e5cca4",
+      "position": {
+        "x": 400,
+        "y": 200
+      }
+    },
+    {
+      "id": "output_instructions",
+      "type": "Output",
+      "label": "Modification Instructions",
+      "nodeCategory": "end",
+      "position": {
+        "x": 700,
+        "y": 200
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "user_input",
+      "target": "excel_assistant",
+      "id": "edge-1"
+    },
+    {
+      "source": "excel_assistant",
+      "target": "output_instructions",
+      "id": "edge-2"
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "697b2a51c03792e039e5cca4",
+      "name": "Excel Assistant Agent",
+      "type": "single",
+      "description": "Interprets natural language commands to understand user intent for Excel modifications, generates structured instructions for cell edits, formula additions, formatting, sorting, filtering, and data transformations. Validates commands against uploaded file structure.",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "response_schema_file": "response_schemas/excel_assistant_agent_response.json",
+      "capabilities": [
+        "Cell editing (individual and bulk)",
+        "Formula generation (SUM, AVERAGE, COUNT, IF, VLOOKUP, etc.)",
+        "Formatting (bold, italic, colors, borders, number formats)",
+        "Data operations (sorting, filtering)",
+        "Data transformations (calculations, text/date manipulations)",
+        "Command validation against file structure"
+      ]
+    }
+  ],
+  "metadata": {
+    "created_at": "2026-01-29",
+    "trigger": "Apply Changes button on Chat Interface",
+    "workflow_pattern": "Linear: Input → Agent → Output"
+  }
+}

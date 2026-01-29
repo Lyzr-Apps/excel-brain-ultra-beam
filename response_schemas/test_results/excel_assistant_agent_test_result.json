@@ -1,0 +1,25 @@
+{
+  "agent_name": "Excel Assistant Agent",
+  "agent_id": "697b2a51c03792e039e5cca4",
+  "test_message": "Add a new column called 'Total' that calculates the sum of columns A and B for each row",
+  "expected_purpose": "assistant",
+  "timestamp": "2026-01-29T09:38:21.569206",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "error",
+    "result": {
+      "error_code": "MISSING_CONTEXT",
+      "error_message": "Sheet name, column list, and row count are required to generate accurate modification instructions. Please provide the file context or upload your Excel file.",
+      "suggestions": [
+        "Upload the Excel file or provide sheet name, column names, and row count.",
+        "Specify if columns A and B exist and what sheet to apply changes to."
+      ]
+    },
+    "metadata": {
+      "agent_name": "Excel Assistant Agent",
+      "timestamp": "2025-01-29T10:01:20Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"error\",\n  \"result\": {\n    \"error_code\": \"MISSING_CONTEXT\",\n    \"error_message\": \"Sheet name, column list, and row count are required to generate accurate modification instructions. Please provide the file context or upload your Excel file.\",\n    \"suggestions\": [\n      \"Upload the Excel file or provide sheet name, column names, and row count.\",\n      \"Specify if columns A and B exist and what sheet to apply changes to.\"\n    ]\n  },\n  \"metadata\": {\n    \"agent_name\": \"Excel Assistant Agent\",\n    \"timestamp\": \"2025-01-29T10:01:20Z\"\n  }\n}"
+}

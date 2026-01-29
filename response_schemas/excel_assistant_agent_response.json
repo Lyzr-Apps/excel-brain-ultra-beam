@@ -1,0 +1,54 @@
+{
+  "agent_name": "Excel Assistant Agent",
+  "agent_id": "697b2a51c03792e039e5cca4",
+  "agent_purpose": "custom",
+  "description": "Returns structured JSON modification instructions for Excel operations including formulas, formatting, sorting, filtering, and data transformations with validation checks",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "error_code": "string",
+      "error_message": "string",
+      "suggestions": [
+        "string"
+      ]
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "error",
+    "result": {
+      "error_code": "MISSING_CONTEXT",
+      "error_message": "Sheet name, column list, and row count are required to generate accurate modification instructions. Please provide the file context or upload your Excel file.",
+      "suggestions": [
+        "Upload the Excel file or provide sheet name, column names, and row count.",
+        "Specify if columns A and B exist and what sheet to apply changes to."
+      ]
+    },
+    "metadata": {
+      "agent_name": "Excel Assistant Agent",
+      "timestamp": "2025-01-29T10:01:20Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-01-29T09:38:21.570081",
+  "test_message_used": "Provide a sample response",
+  "actual_test_response": {
+    "status": "error",
+    "result": {
+      "error_code": "MISSING_CONTEXT",
+      "error_message": "Sheet name, column list, and row count are required to generate accurate modification instructions. Please provide the file context or upload your Excel file.",
+      "suggestions": [
+        "Upload the Excel file or provide sheet name, column names, and row count.",
+        "Specify if columns A and B exist and what sheet to apply changes to."
+      ]
+    },
+    "metadata": {
+      "agent_name": "Excel Assistant Agent",
+      "timestamp": "2025-01-29T10:01:20Z"
+    }
+  },
+  "test_passed": true
+}

@@ -1,0 +1,49 @@
+{
+  "workflow_type": "single_agent",
+  "agents": [
+    {
+      "name": "Excel Assistant Agent",
+      "agent_id": "697b2a51c03792e039e5cca4",
+      "type": "single",
+      "status": "created",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "temperature": 0.3,
+      "top_p": 1,
+      "response_schema": "response_schemas/excel_assistant_agent_response.json"
+    }
+  ],
+  "workflow_nodes": [
+    {
+      "id": "user_input",
+      "type": "Input",
+      "label": "User Command & File Context",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "excel_assistant",
+      "type": "Agent",
+      "label": "Excel Assistant Agent",
+      "nodeCategory": "agent",
+      "agent_id": "697b2a51c03792e039e5cca4"
+    },
+    {
+      "id": "output_instructions",
+      "type": "Output",
+      "label": "Modification Instructions",
+      "nodeCategory": "end"
+    }
+  ],
+  "workflow_edges": [
+    {
+      "source": "user_input",
+      "target": "excel_assistant"
+    },
+    {
+      "source": "excel_assistant",
+      "target": "output_instructions"
+    }
+  ],
+  "created_at": "2026-01-29T00:00:00Z",
+  "status": "complete"
+}
